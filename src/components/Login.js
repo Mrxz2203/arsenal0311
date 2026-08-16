@@ -1,10 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND + BACKEND
-//  Archivo: src/components/Login.js
-//  BACKEND: ✅ Conectado a FastAPI POST /api/login
-//           Recibe JWT token y lo guarda en localStorage
-// ============================================================
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ArsenalLogo from "../assets/Arsenal.png";
@@ -43,7 +36,7 @@ function Login() {
     return err;
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = validar();
     if (Object.keys(newErrors).length > 0) {
@@ -53,35 +46,28 @@ function Login() {
 
     setCargando(true);
 
-    try {
-      const response = await fetch("http://localhost:8000/api/login", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          usuario:  form.usuario,
-          password: form.password,
-        }),
-      });
+    // ── Simula una pequeña latencia para no perder el feedback visual ──
+    setTimeout(() => {
+      const usuarios = JSON.parse(localStorage.getItem("arsenal_users") || "[]");
 
-      const data = await response.json();
+      const encontrado = usuarios.find(
+        (u) => u.usuario === form.usuario && u.password === form.password
+      );
 
-      if (!response.ok) {
-        setErrorServidor(data.detail || "Usuario o contraseña incorrectos.");
+      if (!encontrado) {
+        setErrorServidor("Usuario o contraseña incorrectos.");
         setCargando(false);
         return;
       }
 
-      // ── Login exitoso — guardar token y datos ──
-      localStorage.setItem("token",            data.access_token);
-      localStorage.setItem("usuario_nombre",   data.nombre);
-      localStorage.setItem("usuario_apellido", data.apellido);
+      // ── Login exitoso — genera un token local y guarda datos ──
+      const tokenFalso = btoa(`${encontrado.usuario}-${Date.now()}`);
+      localStorage.setItem("token",            tokenFalso);
+      localStorage.setItem("usuario_nombre",   encontrado.nombre);
+      localStorage.setItem("usuario_apellido", encontrado.apellido);
 
       navigate("/club");
-
-    } catch (error) {
-      setErrorServidor("No se pudo conectar con el servidor.");
-      setCargando(false);
-    }
+    }, 400);
   };
 
   return (
@@ -120,11 +106,11 @@ function Login() {
             <div className="login-field">
               <label className="login-label">Usuario</label>
               <input
-                className={`login-input ${errores.usuario ? "error" : ""}`}
-                type="text" name="usuario"
-                placeholder="Código institucional"
-                value={form.usuario} onChange={handleChange}
-              />
+  className={`login-input ${errores.usuario ? "error" : ""}`}
+  type="text" name="usuario"
+  placeholder="Nombre de usuario"
+  value={form.usuario} onChange={handleChange}
+/>
               {errores.usuario && <span className="login-error">{errores.usuario}</span>}
             </div>
 

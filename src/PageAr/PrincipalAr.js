@@ -1,10 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND + BACKEND
-//  Archivo: src/PageAr/PrincipalAr.js
-//  BACKEND: ✅ Lee nombre del usuario desde localStorage
-//           (guardado por Login.js al recibir el JWT token)
-// ============================================================
-
 import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
 import ArsenalLogo from "../assets/Arsenal.png";

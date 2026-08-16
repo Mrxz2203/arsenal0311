@@ -1,11 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND
-//  Archivo: src/PageAr/About.js
-//  Descripción: Sección Acerca de — información del club,
-//               contacto, redes sociales y copyright.
-//  BACKEND: ❌ No requiere backend. Datos estáticos.
-// ============================================================
-
 import { useEffect, useRef, useState } from "react";
 import ArsenalLogo from "../assets/Arsenal.png";
 import "./About.css";

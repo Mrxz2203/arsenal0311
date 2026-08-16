@@ -1,10 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND
-//  Archivo: src/PageAr/Team.js
-//  Descripción: Sección Equipo — Plantilla Arsenal 25/26
-//  BACKEND: ❌ No requiere backend. Datos estáticos.
-// ============================================================
-
 import { useState, useEffect, useRef } from "react";
 import SquadImg from "../assets/Squad.png";
 import "./Team.css";

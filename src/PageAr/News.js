@@ -1,12 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND
-//  Archivo: src/PageAr/News.js
-//  Descripción: Sección Noticias — 3 tarjetas con link externo
-//  BACKEND: ❌ No requiere backend. Datos estáticos.
-//           En el futuro las noticias podrían venir de una
-//           API de Arsenal o de PostgreSQL.
-// ============================================================
-
 import { useEffect, useRef, useState } from "react";
 import News1 from "../assets/00.png";
 import News2 from "../assets/01.png";

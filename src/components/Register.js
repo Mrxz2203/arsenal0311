@@ -1,9 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND + BACKEND
-//  Archivo: src/components/Register.js
-//  BACKEND: ✅ Conectado a FastAPI POST /api/register
-// ============================================================
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ArsenalLogo from "../assets/Arsenal.png";
@@ -50,7 +44,7 @@ function Register() {
     return err;
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     const newErrors = validar();
     if (Object.keys(newErrors).length > 0) {
@@ -60,34 +54,33 @@ function Register() {
 
     setCargando(true);
 
-    try {
-      const response = await fetch("http://localhost:8000/api/register", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          nombre:   form.nombre,
-          apellido: form.apellido,
-          email:    form.email,
-          usuario:  form.usuario,
-          password: form.password,
-        }),
-      });
+    setTimeout(() => {
+      const usuarios = JSON.parse(localStorage.getItem("arsenal_users") || "[]");
 
-      const data = await response.json();
+      const yaExiste = usuarios.some(
+        (u) => u.usuario === form.usuario || u.email === form.email
+      );
 
-      if (!response.ok) {
-        setErrorServidor(data.detail || "Error al registrarse.");
+      if (yaExiste) {
+        setErrorServidor("Ese usuario o correo ya está registrado.");
         setCargando(false);
         return;
       }
 
+      const nuevoUsuario = {
+        nombre:   form.nombre,
+        apellido: form.apellido,
+        email:    form.email,
+        usuario:  form.usuario,
+        password: form.password,
+      };
+
+      usuarios.push(nuevoUsuario);
+      localStorage.setItem("arsenal_users", JSON.stringify(usuarios));
+
       // Registro exitoso — ir al login
       navigate("/login");
-
-    } catch (error) {
-      setErrorServidor("No se pudo conectar con el servidor.");
-      setCargando(false);
-    }
+    }, 400);
   };
 
   return (
@@ -126,14 +119,17 @@ function Register() {
         <div className={`reg-form-card ${loaded ? "show" : ""}`}>
 
           <div className="reg-form-header">
-            <h1 className="reg-form-title">Crear cuenta</h1>
-            <p className="reg-form-sub">
-              ¿Ya tienes una cuenta?{" "}
-              <span className="reg-link" onClick={() => navigate("/login")}>
-                Inicia sesión
-              </span>
-            </p>
-          </div>
+  <p className="reg-back-home" onClick={() => navigate("/")}>
+    ← Volver al inicio
+  </p>
+  <h1 className="reg-form-title">Crear cuenta</h1>
+  <p className="reg-form-sub">
+    ¿Ya tienes una cuenta?{" "}
+    <span className="reg-link" onClick={() => navigate("/login")}>
+      Inicia sesión
+    </span>
+  </p>
+</div>
 
           {errorServidor && (
             <div className="reg-server-error">{errorServidor}</div>

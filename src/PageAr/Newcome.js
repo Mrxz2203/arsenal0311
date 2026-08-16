@@ -1,12 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND
-//  Archivo: src/PageAr/Newcome.js
-//  Descripción: Primera sección del scroll — presentación
-//               del club Arsenal. Sin botones, con flecha
-//               de scroll hacia la siguiente sección.
-//  BACKEND: ❌ No requiere backend. Sección estática.
-// ============================================================
-
 import { useState, useEffect } from "react";
 import PageArImg from "../assets/PageAr.jpg";
 import "./Newcome.css";

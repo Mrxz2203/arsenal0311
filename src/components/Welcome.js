@@ -1,10 +1,3 @@
-// ============================================================
-//  SECTOR: FRONTEND
-//  Archivo: src/components/Welcome.js
-//  BACKEND: ❌ No requiere backend. Página 100% estática.
-//           Los botones usan React Router para navegar.
-// ============================================================
-
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import ArsenalLogo from "../assets/Arsenal.png";
