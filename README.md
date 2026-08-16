@@ -1,70 +1,132 @@
-# Getting Started with Create React App
+# Arsenal FC Fan Club — Frontend
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+Aplicación web tipo "fan club" del Arsenal FC, construida en **React**. Incluye registro e inicio de sesión, y una sección principal con noticias, plantilla del equipo e información del club.
 
-## Available Scripts
+Este proyecto nació como un fork de un repositorio original que dependía de un backend en **FastAPI**. Fue migrado para funcionar **100% en el navegador**, sin servidor, usando `localStorage` como capa de persistencia — pensado para desplegarse como sitio estático (Vercel).
 
-In the project directory, you can run:
+---
 
-### `npm start`
+## Stack técnico
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+| Capa | Tecnología |
+|---|---|
+| Librería UI | React (Create React App) |
+| Enrutamiento | `react-router-dom` |
+| Estilos | CSS por componente (sin framework), fuentes `Oswald` / `Arsenal` vía Google Fonts |
+| Persistencia | `localStorage` del navegador (sin backend) |
+| Despliegue objetivo | Vercel (sitio estático) |
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+---
 
-### `npm test`
+## Estructura del proyecto
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```
+src/
+├── assets/                  # Imágenes (logo, fotos de equipo, fondos)
+├── components/
+│   ├── Welcome.js / .css    # Landing / página principal pública
+│   ├── Login.js / .css      # Inicio de sesión (auth vía localStorage)
+│   └── Register.js / .css   # Registro de usuario (auth vía localStorage)
+├── PageAr/
+│   ├── PrincipalAr.js / .css # Layout de la zona "logueada" (navbar + secciones)
+│   ├── Newcome.js            # Sección de bienvenida dentro del club
+│   ├── Team.js / .css        # Plantilla del equipo (datos estáticos)
+│   ├── News.js / .css        # Noticias (datos estáticos)
+│   └── About.js / .css       # Información del club (datos estáticos)
+├── App.js / App.css          # Enrutador principal
+└── index.js / index.css      # Punto de entrada
+```
 
-### `npm run build`
+---
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+## Rutas
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+| Ruta | Componente | Acceso |
+|---|---|---|
+| `/` | `Welcome` | Pública |
+| `/register` | `Register` | Pública |
+| `/login` | `Login` | Pública |
+| `/club` | `PrincipalAr` | Protegida (requiere `token` en `localStorage`) |
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+`PrincipalAr` redirige automáticamente a `/login` si no encuentra un `token` guardado.
 
-### `npm run eject`
+---
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+## Autenticación (sin backend)
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+La autenticación original dependía de `POST /api/login` y `POST /api/register` sobre FastAPI. Se reemplazó por un esquema simulado enteramente en el cliente:
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+### Almacenamiento
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+- **`arsenal_users`**: array JSON con todos los usuarios registrados en ese navegador.
+  ```json
+  [
+    { "nombre": "Mikel", "apellido": "Arteta", "email": "...", "usuario": "...", "password": "..." }
+  ]
+  ```
+- **`token`**: cadena generada localmente (`btoa(usuario-timestamp)`) al iniciar sesión con éxito. Su sola presencia habilita el acceso a `/club`.
+- **`usuario_nombre`** / **`usuario_apellido`**: datos mostrados en la navbar de `PrincipalAr`.
 
-## Learn More
+### Flujo de registro (`Register.js`)
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+1. Valida los campos (nombre, apellido, email con `@`, usuario, contraseña ≥ 6 caracteres, confirmación coincidente).
+2. Verifica que `usuario` y `email` no existan ya en `arsenal_users`.
+3. Si todo es válido, añade el nuevo usuario al array y lo persiste en `localStorage`.
+4. Redirige a `/login`.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+### Flujo de login (`Login.js`)
 
-### Code Splitting
+1. Valida que los campos no estén vacíos.
+2. Busca en `arsenal_users` un registro con `usuario` y `password` coincidentes.
+3. Si hay coincidencia, genera un `token` local y guarda nombre/apellido.
+4. Redirige a `/club`.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+### Cierre de sesión
 
-### Analyzing the Bundle Size
+`PrincipalAr.js` limpia `token`, `usuario_nombre` y `usuario_apellido` de `localStorage` al hacer logout.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+---
 
-### Making a Progressive Web App
+## Limitaciones conocidas (por diseño)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+- **No es multiusuario real**: los datos viven en el `localStorage` de cada navegador/dispositivo. Un usuario registrado en Chrome no podrá iniciar sesión desde Firefox u otra computadora.
+- **Sin cifrado de contraseñas**: las contraseñas se guardan en texto plano dentro de `localStorage`. Aceptable para una demo/portafolio, **no apto para producción con datos reales**.
+- **Sin validación de email real**: solo se comprueba que contenga `@`.
+- **Manipulable desde consola**: cualquiera puede editar o borrar `arsenal_users` desde las DevTools del navegador.
 
-### Advanced Configuration
+Si en el futuro se requiere autenticación real y multiusuario, el siguiente paso natural sería reintroducir un backend (o un servicio como Firebase Auth / Supabase) y sustituir las funciones de `Login.js` / `Register.js` por llamadas HTTP reales, conservando el resto de la interfaz sin cambios.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+---
 
-### Deployment
+## Cómo correr el proyecto localmente
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+```bash
+npm install
+npm start
+```
 
-### `npm run build` fails to minify
+Abre [http://localhost:3000](http://localhost:3000).
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+## Build de producción
+
+```bash
+npm run build
+```
+
+Genera la carpeta `build/`, lista para desplegar como sitio estático.
+
+## Despliegue en Vercel
+
+1. Conecta el repositorio de GitHub en Vercel.
+2. Framework detectado: **Create React App**.
+3. Build command: `npm run build` — Output directory: `build`.
+4. No se requieren variables de entorno (no hay backend).
+
+---
+
+## Historial de cambios relevantes
+
+- Migración de `Login.js` y `Register.js` de `fetch` a FastAPI → lógica basada en `localStorage`.
+- Ajuste de placeholder en `Login.js`: "Código institucional" → "Nombre de usuario" (ya no aplica un login institucional).
+- Botón "Cancelar" en `Login.js` renombrado a "Volver al inicio" para mayor claridad.
+- Añadido enlace "← Volver al inicio" en `Register.js` (antes solo el logo permitía volver, de forma poco evidente).

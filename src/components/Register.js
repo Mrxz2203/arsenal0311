@@ -119,9 +119,9 @@ function Register() {
         <div className={`reg-form-card ${loaded ? "show" : ""}`}>
 
           <div className="reg-form-header">
-  <p className="reg-back-home" onClick={() => navigate("/")}>
-    ← Volver al inicio
-  </p>
+  <span className="reg-back-home" onClick={() => navigate("/")}>
+    <span className="reg-back-home-arrow">←</span> Volver al inicio
+  </span>
   <h1 className="reg-form-title">Crear cuenta</h1>
   <p className="reg-form-sub">
     ¿Ya tienes una cuenta?{" "}
@@ -130,7 +130,6 @@ function Register() {
     </span>
   </p>
 </div>
-
           {errorServidor && (
             <div className="reg-server-error">{errorServidor}</div>
           )}

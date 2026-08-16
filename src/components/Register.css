@@ -185,14 +185,35 @@
 }
 
 .reg-back-home {
-  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: 'Oswald', sans-serif;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
   color: var(--text-sub);
+  background: white;
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 8px 16px 8px 12px;
   cursor: pointer;
-  margin-bottom: 14px;
-  display: inline-block;
-  transition: color 0.2s;
+  margin-bottom: 20px;
+  transition: border-color 0.2s, color 0.2s, background 0.2s;
 }
-.reg-back-home:hover { color: var(--red); }
+.reg-back-home:hover {
+  border-color: var(--red);
+  color: var(--red);
+  background: #FFF5F5;
+}
+.reg-back-home-arrow {
+  font-size: 14px;
+  transition: transform 0.2s;
+}
+.reg-back-home:hover .reg-back-home-arrow {
+  transform: translateX(-3px);
+}
 
 .reg-link {
   color: var(--red);
